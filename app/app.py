@@ -150,7 +150,7 @@ def profile():
 def loan_detail(loan_id):
     if not session.get("user_id"):
         return redirect(url_for("login"))
-
+    
     conn = get_db()
     # Deliberate baseline flaw #2: IDOR — no check verifying loan belongs to session["user_id"] or role == "admin"
     loan = conn.execute(
@@ -165,7 +165,11 @@ def loan_detail(loan_id):
     conn.close()
 
     if not loan:
-        return render_page("<h2>Loan Not Found</h2><p>No loan record exists with that ID.</p>"), 404
+            return render_page("<h2>Loan Not Found</h2><p>No loan record exists with that ID.</p>"), 404
+    
+    if session.get("role") != "admin" and loan["borrower_id"] != session.get("user_id"):
+            return render_page("<h2>Access Denied</h2><p>You are not authorized to view this loan record.</p>"), 403
+        
 
     body = f"""
       <h2>Loan Details — Loan #{loan["id"]}</h2>
