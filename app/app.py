@@ -113,7 +113,12 @@ def profile():
 
     # Deliberate baseline flaw #1: Reflected XSS via unescaped 'msg' query parameter
     raw_msg = request.args.get("msg", "")
-    notice_html = f"<div class='box'><strong>Notice:</strong> {raw_msg}</div>" if raw_msg else ""
+    notice_html = ""
+    if raw_msg:
+        notice_html = render_template_string(
+            "<div class='box'><strong>Notice:</strong> {{ notice_msg }}</div>",
+            notice_msg=raw_msg,
+        )
 
     loan_link_html = (
         f'<a href="/loans/{loan["id"]}">View Loan #{loan["id"]} ({loan["loan_type"]})</a>'
