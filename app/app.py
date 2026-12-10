@@ -1,4 +1,5 @@
 import os
+import re
 import sqlite3
 from flask import Flask, redirect, render_template_string, request, session, url_for
 
@@ -112,7 +113,10 @@ def profile():
     conn.close()
 
     # Deliberate baseline flaw #1: Reflected XSS via unescaped 'msg' query parameter
-    raw_msg = request.args.get("msg", "")
+    raw_msg = request.args.get("msg", "").strip()
+    if len(raw_msg) > 120 or not re.fullmatch(r"[A-Za-z0-9 .,!?_-]*", raw_msg):
+        raw_msg = ""
+
     notice_html = ""
     if raw_msg:
         notice_html = render_template_string(
