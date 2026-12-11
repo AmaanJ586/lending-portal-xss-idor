@@ -1,5 +1,6 @@
 import os
 import re
+import secrets
 import sqlite3
 from flask import Flask, redirect, render_template_string, request, session, url_for
 
@@ -78,6 +79,7 @@ def login():
 
         if user:
             session.clear()
+            session["session_id"] = secrets.token_urlsafe(24)
             session["user_id"] = user["id"]
             session["username"] = user["username"]
             session["role"] = user["role"]
@@ -245,9 +247,12 @@ def admin_list():
 
 @app.route("/logout")
 def logout():
+    session.pop("session_id", None)
     session.clear()
     resp = redirect(url_for("login"))
-    resp.delete_cookie(app.config.get("SESSION_COOKIE_NAME", "session"))
+    cookie_name = app.config.get("SESSION_COOKIE_NAME", "session")
+    resp.delete_cookie(cookie_name, path="/")
+    resp.set_cookie(cookie_name, "", expires=0, max_age=0, path="/")
     return resp
 
 
