@@ -2,9 +2,39 @@ import os
 import re
 import secrets
 import sqlite3
+import logging
+from datetime import datetime, timezone
 from flask import Flask, redirect, render_template_string, request, session, url_for
 
 app = Flask(__name__)
+app.secret_key = "dev-lending-baseline-secret"  # intentionally weak for local baseline only
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "portal.db")
+
+LOG_DIR = os.path.join(BASE_DIR, "..", "logs")
+os.makedirs(LOG_DIR, exist_ok=True)
+ACCESS_LOG_PATH = os.path.join(LOG_DIR, "access.log")
+
+access_logger = logging.getLogger("portal_access")
+access_logger.setLevel(logging.INFO)
+if not access_logger.handlers:
+    fh = logging.FileHandler(ACCESS_LOG_PATH, encoding="utf-8")
+    fh.setFormatter(logging.Formatter("%(message)s"))
+    access_logger.addHandler(fh)
+
+
+@app.after_request
+def log_request(response):
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ip = request.remote_addr or "-"
+    user = session.get("username") or "anon"
+    full_path = request.full_path.rstrip("?")
+    access_logger.info(
+        f'{ts} ip={ip} user={user} method={request.method} path="{full_path}" status={response.status_code}'
+    )
+    return response
+
 app.secret_key = "dev-lending-baseline-secret"  # intentionally weak for local baseline only
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))

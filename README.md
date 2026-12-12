@@ -1,4 +1,4 @@
-# Microfinance Borrower Portal – Task 1 Baseline
+# Microfinance Borrower Portal – Security Refactor, Retest & Detection
 
 **Intern:** Amaan Jahangir  
 **Organisation:** Ezitech Software House  
@@ -55,6 +55,17 @@ python3 app/app.py
 ```
 
 Open `http://127.0.0.1:5000` in your browser to test `/login`, `/profile`, `/loans/<int:loan_id>`, and `/admin`.
+
+## Detection Rules & Log Replay (Task 5)
+
+1. Start the Flask app (`py app/app.py`) to generate request entries in `logs/access.log`.
+2. Replay sample requests against `http://127.0.0.1:5000` (login, benign `/profile?msg=Welcome`, XSS payload on `/profile?msg=`, own loan `/loans/101`, and unauthorized loans `/loans/102`, `/loans/103`).
+3. Run the detection rules against the log file:
+
+```powershell
+py rules/run_rules.py logs/access.log
+py rules/run_rules.py logs/access.log --tuned
+```
 
 ## Lab Isolation
 All testing runs locally on my own laptop using generated sample data only. No real systems, real individuals, or real personal/financial records are involved.

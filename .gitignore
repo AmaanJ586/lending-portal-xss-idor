@@ -4,3 +4,5 @@ __pycache__/
 *.db
 venv/
 .venv/
+logs/
+cookies_t5*.txt
